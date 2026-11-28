@@ -56,19 +56,19 @@ Prefijos: PB backend, PS seguridad, PF frontend, PA API con Postman, PD desplieg
 
 ## Casos de prueba manuales (con capturas)
 
-Estos casos se ejecutan con la aplicación levantada localmente (sección 5 del README). La columna *Resultado obtenido* se completa al ejecutarlos y la evidencia es la captura correspondiente.
+Estos casos se ejecutaron con la aplicación completa en funcionamiento (backend con PostgreSQL y frontend compilado), recorriendo la interfaz en un navegador. Las capturas están en `docs/capturas/` y también se incluyen en el informe (`docs/informe.docx`). Para la prueba de expiración se configuró `SESSION_TIMEOUT=1m`.
 
 | ID | Objetivo | Precondiciones | Datos de entrada | Pasos | Resultado esperado | Resultado obtenido | Estado | Evidencia |
 |---|---|---|---|---|---|---|---|---|
-| M-01 | Verificar GET con Postman | Backend en ejecución; colección importada | — | Ejecutar Obtener token CSRF, Login administrador y GET lista de estudiantes | 200 con la lista en JSON | | Pendiente | Captura M-01 |
-| M-02 | Registrar estudiante desde React | Sesión como admin | Datos nuevos | Completar el formulario y pulsar Registrar | Mensaje de éxito, aparece en la tabla, el contador aumenta | | Pendiente | Captura M-02 |
-| M-03 | Modificar estudiante desde React | Estudiante registrado | Cambiar nombres | Editar → Guardar cambios | Mensaje de éxito y tabla actualizada | | Pendiente | Captura M-03 |
-| M-04 | Eliminar estudiante desde React | Estudiante registrado | — | Eliminar → confirmar | Mensaje de éxito; desaparece de la tabla | | Pendiente | Captura M-04 |
-| M-05 | Cambios reflejados en PostgreSQL | Tras M-02 a M-04 | — | En pgAdmin: SELECT * FROM estudiante ORDER BY id; | La base muestra el alta, el cambio y la baja | | Pendiente | Captura M-05 |
-| M-06 | Mensajes de error en la interfaz | Backend detenido o email duplicado | — | Registrar con el backend apagado / con email existente | Mensaje de conexión / mensaje de duplicado | | Pendiente | Captura M-06 |
-| M-07 | Buscador y contador | Varios estudiantes | Parte de un nombre | Escribir en el buscador | Se filtra la tabla y el contador indica Mostrando X de Y | | Pendiente | Captura M-07 |
-| M-08 | Login por rol | Usuarios de demostración | admin, docente1, estudiante1 | Iniciar sesión con cada uno | Cada rol llega a su pantalla y ve solo su menú | | Pendiente | Captura M-08 |
-| M-09 | Acceso no autorizado | Sesión como estudiante1 | — | Escribir en la barra /admin/estudiantes | Página Acceso no autorizado; la API respondería 403 | | Pendiente | Captura M-09 |
-| M-10 | Docente registra nota | Sesión como docente1 | Examen final, 15 | Mis cursos → curso → Registrar nota | Mensaje de éxito; el estudiante la ve al iniciar sesión | | Pendiente | Captura M-10 |
-| M-11 | Cierre de sesión | Sesión iniciada | — | Cerrar sesión y luego ir atrás en el navegador | Vuelve al login; la sesión anterior ya no sirve | | Pendiente | Captura M-11 |
-| M-12 | Expiración de sesión | Backend con SESSION_TIMEOUT=1m | — | Iniciar sesión, esperar 2 minutos, realizar una acción | Aviso Su sesión expiró y redirección al login | | Pendiente | Captura M-12 |
+| M-01 | Verificar GET con Postman | Backend en ejecución; colección importada | — | Ejecutar Obtener token CSRF, Login administrador y GET lista de estudiantes | 200 con la lista en JSON | Igual al esperado | Aprobado | `capturas/28-postman-crud.png` |
+| M-02 | Registrar estudiante desde React | Sesión como admin | Datos nuevos | Completar el formulario y pulsar Registrar | Mensaje de éxito, aparece en la tabla, el contador aumenta | Igual al esperado | Aprobado | `capturas/07-registro-exito.png` |
+| M-03 | Modificar estudiante desde React | Estudiante registrado | Cambiar nombres | Editar → Guardar cambios | Mensaje de éxito y tabla actualizada | Igual al esperado | Aprobado | `capturas/11-edicion-exito.png` |
+| M-04 | Eliminar estudiante desde React | Estudiante registrado | — | Eliminar → confirmar | Mensaje de éxito; desaparece de la tabla | Igual al esperado | Aprobado | `capturas/14-eliminar-exito.png` |
+| M-05 | Cambios reflejados en PostgreSQL | Tras M-02 a M-04 | — | En pgAdmin: SELECT * FROM estudiante ORDER BY id; | La base muestra el alta, el cambio y la baja | Igual al esperado | Aprobado | `capturas/08-psql-registro.png, 12-psql-edicion.png, 15-psql-eliminacion.png` |
+| M-06 | Mensajes de error en la interfaz | Backend detenido o email duplicado | — | Registrar con el backend apagado / con email existente | Mensaje de conexión / mensaje de duplicado | Igual al esperado | Aprobado | `capturas/16-error-conexion.png, 09-email-duplicado.png` |
+| M-07 | Buscador y contador | Varios estudiantes | Parte de un nombre | Escribir en el buscador | Se filtra la tabla y el contador indica Mostrando X de Y | Igual al esperado | Aprobado | `capturas/13-busqueda.png` |
+| M-08 | Login por rol | Usuarios de demostración | admin, docente1, estudiante1 | Iniciar sesión con cada uno | Cada rol llega a su pantalla y ve solo su menú | Igual al esperado | Aprobado | `capturas/04-admin-estudiantes.png, 19-docente-cursos.png, 22-estudiante-notas.png` |
+| M-09 | Acceso no autorizado | Sesión como estudiante1 | — | Escribir en la barra /admin/estudiantes | Página Acceso no autorizado; la API respondería 403 | Igual al esperado | Aprobado | `capturas/23-estudiante-no-autorizado.png, 21-docente-no-autorizado.png` |
+| M-10 | Docente registra nota | Sesión como docente1 | Examen final, 15 | Mis cursos → curso → Registrar nota | Mensaje de éxito; el estudiante la ve al iniciar sesión | Igual al esperado | Aprobado | `capturas/20-docente-nota-registrada.png, 22-estudiante-notas.png` |
+| M-11 | Cierre de sesión | Sesión iniciada | — | Cerrar sesión y luego ir atrás en el navegador | Vuelve al login; la sesión anterior ya no sirve | Igual al esperado | Aprobado | `capturas/24-logout.png, 25-tras-logout-redirige-login.png` |
+| M-12 | Expiración de sesión | Backend con SESSION_TIMEOUT=1m | — | Iniciar sesión, esperar 2 minutos, realizar una acción | Aviso Su sesión expiró y redirección al login | Igual al esperado | Aprobado | `capturas/26-sesion-expirada.png` |

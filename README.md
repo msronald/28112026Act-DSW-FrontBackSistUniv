@@ -14,6 +14,7 @@ Documentación adicional:
 - [docs/pruebas.md](docs/pruebas.md): casos de prueba y resultados
 - [docs/problemas.md](docs/problemas.md): problemas encontrados y soluciones
 - [docs/respuestas.md](docs/respuestas.md): respuestas a las preguntas de evaluación
+- [docs/informe.docx](docs/informe.docx): informe técnico con capturas del sistema
 
 ---
 
