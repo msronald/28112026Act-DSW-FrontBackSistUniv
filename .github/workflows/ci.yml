@@ -75,3 +75,71 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  api:
+    name: API (colección Postman con Newman contra el backend en ejecución)
+    needs: backend
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sistuniv
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/sistuniv
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      APP_SEED_PASSWORD: Demo1234
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Empaquetar backend
+        working-directory: backend
+        run: ./mvnw -B -ntp -DskipTests package
+      - name: Iniciar backend (perfil dev con datos de demostración)
+        run: |
+          nohup java -jar backend/target/sistuniv-backend-1.0.0.jar > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/api/auth/csrf > /dev/null && echo "Backend listo" && exit 0
+            sleep 2
+          done
+          echo "El backend no respondió"; cat backend.log; exit 1
+      - name: Ejecutar colección Postman
+        run: |
+          npx -y newman@6 run postman/sistuniv.postman_collection.json \
+            --env-var baseUrl=http://localhost:8080 --env-var password=Demo1234 \
+            --reporters cli,junit --reporter-junit-export newman-resultados.xml \
+            --color off 2>&1 | tee newman.log
+          exit ${PIPESTATUS[0]}
+      - name: Verificar datos en PostgreSQL
+        if: always()
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d sistuniv -c "SELECT id, nombres, apellidos, email FROM estudiante ORDER BY id;"
+          psql -h localhost -U postgres -d sistuniv -c "SELECT c.nombre AS curso, e.apellidos AS alumno, k.evaluacion, k.nota FROM calificacion k JOIN matricula m ON m.id = k.matricula_id JOIN curso c ON c.id = m.curso_id JOIN estudiante e ON e.id = m.estudiante_id ORDER BY k.id;"
+      - name: Log del backend si algo falló
+        if: failure()
+        run: tail -n 80 backend.log
+      - name: Publicar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-api
+          path: |
+            newman-resultados.xml
+            newman.log

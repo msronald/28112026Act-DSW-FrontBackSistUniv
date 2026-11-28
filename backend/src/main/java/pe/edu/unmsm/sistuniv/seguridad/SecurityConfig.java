@@ -41,12 +41,14 @@ public class SecurityConfig {
                                     SecurityContextRepository contextRepository,
                                     ObjectMapper mapper) throws Exception {
         RespuestasDeSeguridad respuestas = new RespuestasDeSeguridad(mapper);
+        CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepository.setHeaderName("X-XSRF-TOKEN");
         http
             // Usa el bean "corsConfigurationSource" definido abajo.
             .cors(Customizer.withDefaults())
             // CSRF: el token viaja en la cookie XSRF-TOKEN y debe devolverse en la cabecera X-XSRF-TOKEN.
             .csrf(c -> c
-                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRepository(csrfRepository)
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
