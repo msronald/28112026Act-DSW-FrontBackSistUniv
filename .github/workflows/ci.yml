@@ -60,7 +60,6 @@ jobs:
   frontend:
     name: Frontend (pruebas y build)
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('frontend/package.json') != '' }}
     defaults:
       run:
         working-directory: frontend
