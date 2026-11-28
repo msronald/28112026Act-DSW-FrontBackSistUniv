@@ -10,6 +10,8 @@ import pe.edu.unmsm.sistuniv.common.error.ConflictoException;
 import pe.edu.unmsm.sistuniv.common.error.RecursoNoEncontradoException;
 import pe.edu.unmsm.sistuniv.estudiante.dto.EstudianteRequest;
 import pe.edu.unmsm.sistuniv.estudiante.dto.EstudianteResponse;
+import pe.edu.unmsm.sistuniv.seguridad.Usuario;
+import pe.edu.unmsm.sistuniv.seguridad.UsuarioRepository;
 
 /** Reglas de negocio de estudiantes. */
 @Service
@@ -17,9 +19,11 @@ import pe.edu.unmsm.sistuniv.estudiante.dto.EstudianteResponse;
 public class EstudianteService {
 
     private final EstudianteRepository repository;
+    private final UsuarioRepository usuarioRepository;
 
-    public EstudianteService(EstudianteRepository repository) {
+    public EstudianteService(EstudianteRepository repository, UsuarioRepository usuarioRepository) {
         this.repository = repository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -55,8 +59,18 @@ public class EstudianteService {
         return EstudianteResponse.desde(repository.save(estudiante));
     }
 
+    /**
+     * Elimina al estudiante. PostgreSQL borra en cascada sus matrículas y calificaciones;
+     * si tenía cuenta de usuario, también se elimina para que no pueda volver a ingresar.
+     */
     public void eliminar(Long id) {
-        repository.delete(buscar(id));
+        Estudiante estudiante = buscar(id);
+        Usuario cuenta = estudiante.getUsuario();
+        repository.delete(estudiante);
+        if (cuenta != null) {
+            repository.flush();
+            usuarioRepository.delete(cuenta);
+        }
     }
 
     Estudiante buscar(Long id) {

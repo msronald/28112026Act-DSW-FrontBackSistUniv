@@ -4,8 +4,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+import pe.edu.unmsm.sistuniv.seguridad.Usuario;
 
 @Entity
 @Table(name = "estudiante")
@@ -23,6 +28,11 @@ public class Estudiante {
 
     @Column(nullable = false, length = 150, unique = true)
     private String email;
+
+    /** Cuenta para iniciar sesión (opcional). */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", unique = true)
+    private Usuario usuario;
 
     protected Estudiante() {
         // requerido por JPA
@@ -42,4 +52,6 @@ public class Estudiante {
     public void setNombres(String nombres) { this.nombres = nombres; }
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
     public void setEmail(String email) { this.email = email; }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
 }

@@ -13,6 +13,10 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -64,6 +68,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflictoException.class)
     public ProblemDetail conflicto(ConflictoException ex) {
         return problema(HttpStatus.CONFLICT, "Conflicto con datos existentes", ex.getMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail noAutenticado(AuthenticationException ex) {
+        String detalle = switch (ex) {
+            case BadCredentialsException b -> "Usuario o contraseña incorrectos.";
+            case DisabledException d -> "La cuenta está desactivada.";
+            default -> "Debe iniciar sesión para acceder a este recurso.";
+        };
+        return problema(HttpStatus.UNAUTHORIZED, "No autenticado", detalle);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail accesoDenegado(AccessDeniedException ex) {
+        return problema(HttpStatus.FORBIDDEN, "Acceso denegado", "No tiene permisos para realizar esta operación.");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

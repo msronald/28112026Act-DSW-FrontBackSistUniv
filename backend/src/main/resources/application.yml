@@ -22,7 +22,19 @@ server:
   error:
     include-stacktrace: never
     include-message: never
+  servlet:
+    session:
+      # Expiración por inactividad (Tomcat la redondea a minutos).
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        name: JSESSIONID
+        http-only: true       # JavaScript no puede leer la cookie de sesión
+        same-site: lax        # no se envía en peticiones originadas en otros sitios
+        secure: ${COOKIE_SECURE:false}  # true en producción (HTTPS)
 
 app:
   cors:
     allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
+  seed:
+    # Contraseña de los usuarios de demostración (solo perfil dev).
+    password: ${APP_SEED_PASSWORD:Demo1234}

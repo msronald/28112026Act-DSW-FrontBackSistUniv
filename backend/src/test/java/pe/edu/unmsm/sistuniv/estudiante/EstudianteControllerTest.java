@@ -3,6 +3,7 @@ package pe.edu.unmsm.sistuniv.estudiante;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@WithMockUser(roles = "ADMIN")
 class EstudianteControllerTest {
 
     private static final String ANA =
@@ -41,7 +44,7 @@ class EstudianteControllerTest {
     EstudianteRepository repository;
 
     private long crearAna() throws Exception {
-        String json = mvc.perform(post("/api/estudiantes")
+        String json = mvc.perform(post("/api/estudiantes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(ANA))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -52,7 +55,7 @@ class EstudianteControllerTest {
     void postCreaYPersisteEnPostgres() throws Exception {
         long antes = repository.count();
 
-        mvc.perform(post("/api/estudiantes")
+        mvc.perform(post("/api/estudiantes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(ANA))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", containsString("/api/estudiantes/")))
@@ -77,7 +80,7 @@ class EstudianteControllerTest {
 
     @Test
     void postInvalidoDevuelve400ConErroresPorCampo() throws Exception {
-        mvc.perform(post("/api/estudiantes")
+        mvc.perform(post("/api/estudiantes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombres\":\"\",\"apellidos\":\"Torres\",\"email\":\"no-es-email\"}"))
                 .andExpect(status().isBadRequest())
@@ -88,7 +91,7 @@ class EstudianteControllerTest {
 
     @Test
     void postJsonMalFormadoDevuelve400() throws Exception {
-        mvc.perform(post("/api/estudiantes")
+        mvc.perform(post("/api/estudiantes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{nombres:"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Solicitud mal formada"));
@@ -97,7 +100,7 @@ class EstudianteControllerTest {
     @Test
     void postEmailDuplicadoDevuelve409() throws Exception {
         crearAna();
-        mvc.perform(post("/api/estudiantes")
+        mvc.perform(post("/api/estudiantes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ANA.replace("ana.it@", "ANA.IT@")))
                 .andExpect(status().isConflict())
@@ -115,7 +118,7 @@ class EstudianteControllerTest {
     @Test
     void putActualiza() throws Exception {
         long id = crearAna();
-        mvc.perform(put("/api/estudiantes/{id}", id)
+        mvc.perform(put("/api/estudiantes/{id}", id).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombres\":\"Ana María\",\"apellidos\":\"Torres\",\"email\":\"ana.it@unmsm.edu.pe\"}"))
                 .andExpect(status().isOk())
@@ -128,9 +131,9 @@ class EstudianteControllerTest {
     @Test
     void deleteEliminaYLuegoDevuelve404() throws Exception {
         long id = crearAna();
-        mvc.perform(delete("/api/estudiantes/{id}", id)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/estudiantes/{id}", id).with(csrf())).andExpect(status().isNoContent());
         assertThat(repository.existsById(id)).isFalse();
-        mvc.perform(delete("/api/estudiantes/{id}", id)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/estudiantes/{id}", id).with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test

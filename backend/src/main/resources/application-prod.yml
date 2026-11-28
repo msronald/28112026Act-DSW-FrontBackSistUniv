@@ -1,0 +1,6 @@
+# Perfil de producción: HTTPS obligatorio para la cookie de sesión.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
