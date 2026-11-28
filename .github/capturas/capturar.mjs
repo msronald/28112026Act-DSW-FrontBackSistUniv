@@ -142,7 +142,7 @@ await logout()
 // ---------- Docente ----------
 await login('docente1')
 await page.getByRole('button', { name: 'Desarrollo de Sistemas Web' }).click()
-await page.getByText('Torres Quispe, Ana').first().waitFor()
+await page.getByRole('cell', { name: 'Torres Quispe, Ana' }).waitFor()
 await foto('19-docente-cursos')
 await page.getByLabel('Alumno').selectOption({ label: 'Mendoza Rojas, Luis' })
 await page.getByLabel('Evaluación').fill('Examen final')

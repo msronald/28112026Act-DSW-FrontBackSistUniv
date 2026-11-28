@@ -66,7 +66,8 @@ h2 { font-size: 1.1rem; margin: 0 0 1rem; }
 .tabla { width: 100%; border-collapse: collapse; }
 .tabla th, .tabla td { text-align: left; padding: 0.55rem; border-bottom: 1px solid var(--borde); }
 .tabla th { font-size: 0.85rem; color: var(--suave); }
-.celda-acciones { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.celda-acciones { text-align: right; white-space: nowrap; }
+.celda-acciones .btn + .btn { margin-left: 0.4rem; }
 .estado { color: var(--suave); }
 
 .barra-herramientas { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1rem; }
