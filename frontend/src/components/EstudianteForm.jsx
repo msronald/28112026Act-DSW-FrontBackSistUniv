@@ -13,10 +13,10 @@ function validar({ nombres, apellidos, email }) {
 }
 
 /**
- * Formulario controlado para registrar o editar un estudiante.
+ * Formulario controlado para registrar o editar un estudiante (o un docente: mismos campos).
  * El padre lo vuelve a montar (prop key) cuando cambia el estudiante en edición.
  */
-export default function EstudianteForm({ estudiante, onGuardar, onCancelar, guardando }) {
+export default function EstudianteForm({ estudiante, onGuardar, onCancelar, guardando, entidad = 'estudiante' }) {
   const editando = Boolean(estudiante)
   const [valores, setValores] = useState(
     estudiante
@@ -47,7 +47,7 @@ export default function EstudianteForm({ estudiante, onGuardar, onCancelar, guar
 
   return (
     <form className="tarjeta formulario" onSubmit={enviar} noValidate>
-      <h2>{editando ? 'Editar estudiante' : 'Registrar estudiante'}</h2>
+      <h2>{editando ? `Editar ${entidad}` : `Registrar ${entidad}`}</h2>
       {['nombres', 'apellidos', 'email'].map((campo) => (
         <div className="campo" key={campo}>
           <label htmlFor={campo}>{campo[0].toUpperCase() + campo.slice(1)}</label>

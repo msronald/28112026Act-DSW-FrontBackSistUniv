@@ -1,6 +1,6 @@
-export default function EstudiantesList({ estudiantes, onEditar, onEliminar, eliminandoId, cargando }) {
-  if (cargando) return <p className="estado">Cargando estudiantes…</p>
-  if (estudiantes.length === 0) return <p className="estado">No hay estudiantes para mostrar.</p>
+export default function EstudiantesList({ estudiantes, onEditar, onEliminar, eliminandoId, cargando, entidad = 'estudiantes' }) {
+  if (cargando) return <p className="estado">Cargando {entidad}…</p>
+  if (estudiantes.length === 0) return <p className="estado">No hay {entidad} para mostrar.</p>
 
   return (
     <div className="tabla-contenedor">

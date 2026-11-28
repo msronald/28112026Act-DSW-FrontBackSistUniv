@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import Buscador from '../components/Buscador'
-import Contador from '../components/Contador'
-import EstudianteForm from '../components/EstudianteForm'
-import EstudiantesList from '../components/EstudiantesList'
-import Mensaje from '../components/Mensaje'
-import { estudiantesService } from '../services/estudiantesService'
-import { ACCIONES, estadoInicial, estudiantesReducer, filtrarPorNombre } from '../state/estudiantesReducer'
+import Buscador from '../../components/Buscador'
+import Contador from '../../components/Contador'
+import EstudianteForm from '../../components/EstudianteForm'
+import EstudiantesList from '../../components/EstudiantesList'
+import Mensaje from '../../components/Mensaje'
+import { estudiantesService } from '../../services/estudiantesService'
+import { ACCIONES, estadoInicial, estudiantesReducer, filtrarPorNombre } from '../../state/estudiantesReducer'
 
 /**
  * Componente contenedor: es el único dueño del estado de estudiantes y lo comparte

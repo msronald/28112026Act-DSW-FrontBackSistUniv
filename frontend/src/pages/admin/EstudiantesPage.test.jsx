@@ -1,13 +1,13 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError } from '../services/http'
+import { ApiError } from '../../services/http'
 import EstudiantesPage from './EstudiantesPage'
 
-vi.mock('../services/estudiantesService', () => ({
+vi.mock('../../services/estudiantesService', () => ({
   estudiantesService: { listar: vi.fn(), crear: vi.fn(), actualizar: vi.fn(), eliminar: vi.fn() },
 }))
-const { estudiantesService } = await import('../services/estudiantesService')
+const { estudiantesService } = await import('../../services/estudiantesService')
 
 const ana = { id: 1, nombres: 'Ana', apellidos: 'Torres', email: 'ana@x.pe' }
 const luis = { id: 2, nombres: 'Luis', apellidos: 'Quispe', email: 'luis@x.pe' }

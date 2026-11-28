@@ -4,6 +4,8 @@
 // frontend se sirve desde el mismo backend, así que se usan rutas relativas.
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')
 
+const METODOS_QUE_MODIFICAN = ['POST', 'PUT', 'PATCH', 'DELETE']
+
 /** Error con la información que devuelve la API (formato ProblemDetail). */
 export class ApiError extends Error {
   constructor(message, status, errors = {}) {
@@ -14,16 +16,38 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path, { method = 'GET', body } = {}) {
+// Token CSRF en memoria (no en localStorage). Se pide al backend cuando hace falta.
+let csrf = null
+let alPerderSesion = () => {}
+
+/** Permite que el contexto de autenticación reaccione cuando la sesión expira (401). */
+export function configurarSesionExpirada(callback) {
+  alPerderSesion = callback
+}
+
+export function olvidarCsrf() {
+  csrf = null
+}
+
+async function obtenerCsrf() {
+  if (!csrf) {
+    const datos = await ejecutar('/api/auth/csrf', { method: 'GET' })
+    csrf = { headerName: datos.headerName, token: datos.token }
+  }
+  return csrf
+}
+
+async function ejecutar(path, { method = 'GET', body, csrfToken } = {}) {
   const headers = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (csrfToken) headers[csrfToken.headerName] = csrfToken.token
 
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      credentials: 'include', // envía la cookie de sesión al backend
+      credentials: 'include', // envía la cookie de sesión (JSESSIONID) al backend
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
@@ -41,4 +65,25 @@ export async function request(path, { method = 'GET', body } = {}) {
     throw new ApiError(data?.detail ?? `Error HTTP ${response.status}`, response.status, data?.errors ?? {})
   }
   return data
+}
+
+export async function request(path, opciones = {}) {
+  const method = (opciones.method ?? 'GET').toUpperCase()
+  const modifica = METODOS_QUE_MODIFICAN.includes(method)
+  try {
+    const csrfToken = modifica ? await obtenerCsrf() : undefined
+    return await ejecutar(path, { ...opciones, method, csrfToken })
+  } catch (err) {
+    if (modifica && err.status === 403 && csrf) {
+      // El token pudo cambiar (nueva sesión): se pide otro y se reintenta una sola vez.
+      olvidarCsrf()
+      return ejecutar(path, { ...opciones, method, csrfToken: await obtenerCsrf() }).catch(manejar401)
+    }
+    return manejar401(err)
+  }
+}
+
+function manejar401(err) {
+  if (err.status === 401) alPerderSesion()
+  throw err
 }
