@@ -1,0 +1,7 @@
+ id | nombres |   apellidos   |           email           
+----+---------+---------------+---------------------------
+  1 | Ana     | Torres Quispe | ana.torres@unmsm.edu.pe
+  2 | Luis    | Mendoza Rojas | luis.mendoza@unmsm.edu.pe
+  3 | Rosa    | Huamán Flores | rosa.huaman@unmsm.edu.pe
+(3 rows)
+

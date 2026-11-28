@@ -1,0 +1,188 @@
+npm warn deprecated har-validator@5.1.5: this library is no longer supported
+npm warn deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated @faker-js/faker@5.5.3: Please update to a newer version.
+newman
+
+Sistema Universitario - API REST
+
+❏ 1. Sin sesión
+↳ GET estudiantes sin sesión → 401
+  GET http://localhost:8080/api/estudiantes [401 Unauthorized, 658B, 26ms]
+  ✓  Código 401
+  ✓  Respuesta ProblemDetail
+
+↳ Preflight CORS desde el frontend
+  OPTIONS http://localhost:8080/api/estudiantes [200 OK, 621B, 5ms]
+  ✓  Código 200
+  ✓  Permite el origen del frontend
+  ✓  Permite credenciales
+
+↳ Obtener token CSRF
+  GET http://localhost:8080/api/auth/csrf [200 OK, 568B, 4ms]
+  ✓  Código 200
+  ✓  La cabecera CSRF es X-XSRF-TOKEN
+
+↳ POST login sin token CSRF → 403
+  POST http://localhost:8080/api/auth/login [403 Forbidden, 566B, 4ms]
+  ✓  Código 403
+
+↳ Login con contraseña incorrecta → 401
+  POST http://localhost:8080/api/auth/login [401 Unauthorized, 576B, 81ms]
+  ✓  Código 401
+  ✓  Mensaje genérico
+
+❏ 2. CRUD de estudiantes (administrador)
+↳ Login administrador
+  POST http://localhost:8080/api/auth/login [200 OK, 578B, 86ms]
+  ✓  Código 200
+  ✓  Rol devuelto
+  ✓  Crea la cookie de sesión JSESSIONID
+  ✓  Cookie HttpOnly
+  ✓  Cookie SameSite=Lax
+
+↳ GET usuario actual
+  GET http://localhost:8080/api/auth/me [200 OK, 489B, 6ms]
+  ✓  Código 200
+  ✓  Es ADMIN
+
+↳ GET lista de estudiantes
+  GET http://localhost:8080/api/estudiantes [200 OK, 691B, 7ms]
+  ✓  Código 200
+  ✓  Devuelve un arreglo
+
+↳ POST registrar estudiante
+  POST http://localhost:8080/api/estudiantes [201 Created, 571B, 11ms]
+  ✓  Código 201
+  ✓  Cabecera Location
+
+↳ GET estudiante por id
+  GET http://localhost:8080/api/estudiantes/5 [200 OK, 515B, 15ms]
+  ✓  Código 200
+  ✓  Email guardado
+
+↳ PUT modificar estudiante
+  PUT http://localhost:8080/api/estudiantes/5 [200 OK, 521B, 9ms]
+  ✓  Código 200
+  ✓  Nombre actualizado
+
+↳ POST email duplicado → 409
+  POST http://localhost:8080/api/estudiantes [409 Conflict, 618B, 6ms]
+  ✓  Código 409
+
+↳ POST datos inválidos → 400
+  POST http://localhost:8080/api/estudiantes [400 Bad Request, 642B, 9ms]
+  ✓  Código 400
+  ✓  Errores por campo
+
+↳ DELETE eliminar estudiante
+  DELETE http://localhost:8080/api/estudiantes/5 [204 No Content, 371B, 7ms]
+  ✓  Código 204
+
+↳ GET estudiante eliminado → 404
+  GET http://localhost:8080/api/estudiantes/5 [404 Not Found, 581B, 5ms]
+  ✓  Código 404
+
+↳ GET cursos (para pruebas de docente)
+  GET http://localhost:8080/api/cursos [200 OK, 694B, 6ms]
+  ✓  Código 200
+
+↳ GET matrículas de un curso de otro docente
+  GET http://localhost:8080/api/cursos/2/matriculas [200 OK, 615B, 8ms]
+  ✓  Código 200
+
+↳ Logout administrador
+  POST http://localhost:8080/api/auth/logout [204 No Content, 468B, 3ms]
+  ✓  Código 204
+
+↳ GET usuario actual tras logout → 401
+  GET http://localhost:8080/api/auth/me [401 Unauthorized, 658B, 3ms]
+  ✓  Código 401
+
+❏ 3. Docente
+↳ Obtener token CSRF
+  GET http://localhost:8080/api/auth/csrf [200 OK, 499B, 3ms]
+  ✓  Código 200
+  ✓  La cabecera CSRF es X-XSRF-TOKEN
+
+↳ Login docente1
+  POST http://localhost:8080/api/auth/login [200 OK, 590B, 84ms]
+  ✓  Código 200
+  ✓  Rol devuelto
+
+↳ GET mis cursos
+  GET http://localhost:8080/api/docente/cursos [200 OK, 611B, 7ms]
+  ✓  Código 200
+  ✓  Solo cursos propios
+
+↳ GET alumnos de mi curso
+  GET http://localhost:8080/api/docente/cursos/1/alumnos [200 OK, 1kB, 11ms]
+  ✓  Código 200
+
+↳ POST registrar calificación en mi curso
+  POST http://localhost:8080/api/docente/matriculas/3/calificaciones [201 Created, 544B, 12ms]
+  ✓  Código 201
+
+↳ POST nota fuera de rango → 400
+  POST http://localhost:8080/api/docente/matriculas/3/calificaciones [400 Bad Request, 609B, 7ms]
+  ✓  Código 400
+
+↳ POST calificar en curso ajeno → 403
+  POST http://localhost:8080/api/docente/matriculas/5/calificaciones [403 Forbidden, 613B, 10ms]
+  ✓  Código 403
+
+↳ GET gestión de estudiantes (solo admin) → 403
+  GET http://localhost:8080/api/estudiantes [403 Forbidden, 566B, 2ms]
+  ✓  Código 403
+
+↳ Logout docente
+  POST http://localhost:8080/api/auth/logout [204 No Content, 468B, 2ms]
+  ✓  Código 204
+
+❏ 4. Estudiante
+↳ Obtener token CSRF
+  GET http://localhost:8080/api/auth/csrf [200 OK, 499B, 2ms]
+  ✓  Código 200
+  ✓  La cabecera CSRF es X-XSRF-TOKEN
+
+↳ Login estudiante1
+  POST http://localhost:8080/api/auth/login [200 OK, 593B, 84ms]
+  ✓  Código 200
+  ✓  Rol devuelto
+
+↳ GET mis cursos y calificaciones
+  GET http://localhost:8080/api/estudiante/cursos [200 OK, 732B, 10ms]
+  ✓  Código 200
+  ✓  Tiene cursos con notas
+
+↳ GET gestión de estudiantes (solo admin) → 403
+  GET http://localhost:8080/api/estudiantes [403 Forbidden, 566B, 2ms]
+  ✓  Código 403
+
+↳ GET cursos de docente → 403
+  GET http://localhost:8080/api/docente/cursos [403 Forbidden, 566B, 2ms]
+  ✓  Código 403
+
+↳ Logout estudiante
+  POST http://localhost:8080/api/auth/logout [204 No Content, 468B, 3ms]
+  ✓  Código 204
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               34 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               34 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               55 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 994ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 4.52kB (approx)                          │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 15ms [min: 2ms, max: 86ms, s.d.: 25ms] │
+└───────────────────────────────────────────────────────────────┘
