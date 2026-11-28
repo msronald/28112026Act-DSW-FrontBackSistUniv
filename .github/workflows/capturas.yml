@@ -57,12 +57,13 @@ jobs:
       - name: Capturas de terminal (Newman y PostgreSQL)
         run: cd /tmp/pw && NEWMAN_LOG=/tmp/newman.log OUT=/tmp/capturas node capturar.mjs terminal
       - name: Publicar capturas en la rama capturas-tmp
+        if: always()
         run: |
-          cd /tmp/capturas
+          mkdir -p /tmp/capturas && cd /tmp/capturas
           git init -q -b capturas-tmp
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp /tmp/newman.log .
+          cp /tmp/newman.log . 2>/dev/null || true
           git add -A && git commit -qm "Capturas del sistema"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-tmp
       - name: Logs

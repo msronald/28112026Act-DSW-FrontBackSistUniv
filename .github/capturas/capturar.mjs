@@ -63,11 +63,13 @@ await page.getByText('Usuario o contraseña incorrectos.').waitFor()
 await foto('02-login-error')
 
 // ---------- Estado de carga (respuesta demorada a propósito) ----------
-await page.route('**/api/estudiantes', async (r) => { await new Promise((s) => setTimeout(s, 2500)); await r.continue() })
+await page.route('**/api/estudiantes', async (r) => {
+  await new Promise((s) => setTimeout(s, 2500))
+  await r.continue().catch(() => {})
+}, { times: 1 })
 await login('admin')
 await page.getByText('Cargando estudiantes…').waitFor()
 await foto('03-cargando')
-await page.unroute('**/api/estudiantes')
 await page.getByText('Torres Quispe').waitFor()
 await foto('04-admin-estudiantes')
 writeFileSync(`${OUT}/psql-inicial.txt`, psql(CONSULTA))
@@ -122,11 +124,10 @@ await foto('14-eliminar-exito')
 await terminal('15-psql-eliminacion', 'psql: tabla estudiante después de la eliminación', `sistuniv=# ${CONSULTA}\n${psql(CONSULTA)}`)
 
 // ---------- Error de conexión ----------
-await page.route('**/api/estudiantes', (r) => r.abort())
+await page.route('**/api/estudiantes', (r) => r.abort().catch(() => {}), { times: 1 })
 await page.reload()
 await page.getByRole('button', { name: 'Reintentar' }).waitFor()
 await foto('16-error-conexion')
-await page.unroute('**/api/estudiantes')
 
 // ---------- Docentes y cursos ----------
 await page.getByRole('link', { name: 'Docentes' }).click()
