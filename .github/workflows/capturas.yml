@@ -1,0 +1,70 @@
+name: Capturas del sistema
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sistuniv
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/sistuniv
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      APP_SEED_PASSWORD: Demo1234
+      SESSION_TIMEOUT: 1m
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Backend
+        run: |
+          cd backend && ./mvnw -B -ntp -DskipTests package && cd ..
+          nohup java -jar backend/target/sistuniv-backend-1.0.0.jar > backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/api/auth/csrf > /dev/null && break; sleep 2; done
+      - name: Frontend
+        run: |
+          cd frontend && npm ci && VITE_API_URL=http://localhost:8080 npm run build
+          nohup npx vite preview --port 5173 --strictPort > ../frontend.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:5173 > /dev/null && break; sleep 1; done
+      - name: Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm i playwright@1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          cp $GITHUB_WORKSPACE/.github/capturas/capturar.mjs .
+      - name: Recorrido de la interfaz
+        run: cd /tmp/pw && OUT=/tmp/capturas node capturar.mjs ui
+      - name: Colección de Postman (Newman)
+        run: |
+          npx -y newman@6 run postman/sistuniv.postman_collection.json --color off > /tmp/newman.log 2>&1 || true
+          tail -n 25 /tmp/newman.log
+      - name: Capturas de terminal (Newman y PostgreSQL)
+        run: cd /tmp/pw && NEWMAN_LOG=/tmp/newman.log OUT=/tmp/capturas node capturar.mjs terminal
+      - name: Publicar capturas en la rama capturas-tmp
+        run: |
+          cd /tmp/capturas
+          git init -q -b capturas-tmp
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp /tmp/newman.log .
+          git add -A && git commit -qm "Capturas del sistema"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-tmp
+      - name: Logs
+        if: failure()
+        run: tail -n 60 backend.log; tail -n 20 frontend.log
