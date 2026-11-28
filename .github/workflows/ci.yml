@@ -143,3 +143,28 @@ jobs:
           path: |
             newman-resultados.xml
             newman.log
+
+  docker:
+    name: Imagen de producción (frontend + backend)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker build -t sistuniv .
+      - name: Comprobar que sirve el frontend y la API
+        run: |
+          docker network create red
+          docker run -d --name db --network red -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=sistuniv postgres:16
+          sleep 8
+          docker run -d --name app --network red -p 8080:8080 \
+            -e DB_URL=jdbc:postgresql://db:5432/sistuniv -e DB_PASSWORD=postgres \
+            -e APP_ADMIN_PASSWORD=Prueba-CI-123 sistuniv
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/api/auth/csrf > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8080/ | grep -q '<div id="root">' && echo "index.html servido en /"
+          curl -sf http://localhost:8080/admin/estudiantes | grep -q '<div id="root">' && echo "Ruta de React servida"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/estudiantes)" = "401" && echo "API protegida"
+          docker logs app | grep -q "Administrador inicial 'admin' creado" && echo "Administrador inicial creado"
+      - name: Log de la aplicación
+        if: always()
+        run: docker logs app 2>&1 | tail -n 40 || true
