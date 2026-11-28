@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -36,12 +37,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, CorsConfigurationSource cors,
+    SecurityFilterChain filterChain(HttpSecurity http,
                                     SecurityContextRepository contextRepository,
                                     ObjectMapper mapper) throws Exception {
         RespuestasDeSeguridad respuestas = new RespuestasDeSeguridad(mapper);
         http
-            .cors(c -> c.configurationSource(cors))
+            // Usa el bean "corsConfigurationSource" definido abajo.
+            .cors(Customizer.withDefaults())
             // CSRF: el token viaja en la cookie XSRF-TOKEN y debe devolverse en la cabecera X-XSRF-TOKEN.
             .csrf(c -> c
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
